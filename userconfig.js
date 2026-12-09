@@ -9,7 +9,7 @@ let palette = initThemeSystem(preferredLightTheme, preferredDarkTheme);
 const default_configuration = {
   overrideStorage: true,
   temperature: {
-    location: "London",
+    location: "Ho Chi Minh City",
     scale: "C",
     // Optional OpenWeatherMap API key, get a free one at https://openweathermap.org/api
     // Leave empty to keep the placeholder and skip the network request
@@ -22,7 +22,7 @@ const default_configuration = {
   additionalClocks: [
     {
       label: "UA",
-      timezone: "Europe/Kyiv",
+      timezone: "Asia/Ho_Chi_Minh",
       format: "h:i",
       icon_color: palette.peach,
     },
@@ -33,7 +33,7 @@ const default_configuration = {
       d: ["https://duckduckgo.com/?q=", "DuckDuckGo"],
       g: ["https://google.com/search?q=", "Google"],
     },
-    default: "d",
+    default: "g",
   },
   keybindings: {
     "s": "search-bar",
@@ -41,20 +41,20 @@ const default_configuration = {
   disabled: [],
   localIcons: true,
   localFonts: true,
-  fastlink: "https://www.perplexity.ai",
+  fastlink: "https://gemini.google.com",
   openLastVisitedTab: true,
   tabs: [
     {
       name: "myself",
-      background_url: "src/img/banners/banner_11.gif",
+      background_url: "src/img/banners/banner_14.gif",
       categories: [
         {
           name: "bookmarks",
           links: [
             {
-              name: "raindrop",
-              url: "https://app.raindrop.io",
-              icon: "droplet-bolt",
+              name: "ao3",
+              url: "https://archiveofourown.org/",
+              icon: "brand-ao3",
               icon_color: palette.green,
             },
             {
