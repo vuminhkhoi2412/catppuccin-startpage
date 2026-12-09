@@ -44,7 +44,7 @@ class Search extends Component {
 
       #search div {
           position: relative;
-          width: 100%;
+          width: 80%;
       }
 
       #search input {
