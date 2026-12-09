@@ -58,9 +58,9 @@ const default_configuration = {
               icon_color: palette.green,
             },
             {
-              name: "musicForProgramming();",
-              url: "https://musicforprogramming.net",
-              icon: "binary-tree",
+              name: "firefly",
+              url: "https://firefly.khoivu.id.vn",
+              icon: "pig-money",
               icon_color: palette.peach,
             },
           ],
@@ -98,9 +98,9 @@ const default_configuration = {
           name: "media",
           links: [
             {
-              name: "уп",
-              url: "https://www.pravda.com.ua",
-              icon: "news",
+              name: "homelab",
+              url: "https://khoivu.id.vn",
+              icon: "server-spark",
               icon_color: palette.green,
             },
             {
