@@ -81,9 +81,9 @@ const default_configuration = {
               icon_color: palette.peach,
             },
             {
-              name: "sheets",
-              url: "https://docs.google.com/spreadsheets",
-              icon: "table",
+              name: "docs",
+              url: "https://docs.google.com/document",
+              icon: "file-word",
               icon_color: palette.red,
             },
             {
@@ -100,13 +100,13 @@ const default_configuration = {
             {
               name: "homelab",
               url: "https://khoivu.id.vn",
-              icon: "server-spark",
+              icon: "server-bolt",
               icon_color: palette.green,
             },
             {
-              name: "mil.in.ua",
-              url: "https://mil.in.ua",
-              icon: "badge-filled",
+              name: "selfh.st",
+              url: "https://selfh.st",
+              icon: "brand-firebase",
               icon_color: palette.peach,
             },
             {
