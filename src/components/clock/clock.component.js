@@ -39,16 +39,17 @@ class Clock extends Component {
 
         .clock-time {
             white-space: nowrap;
-            font: 300 9pt 'Roboto', sans-serif;
+            font: 700 9.5pt 'Roboto', sans-serif;
+            font-variant-numeric: tabular-nums;
             color: ${CONFIG.palette.text};
             letter-spacing: .5px;
             margin: 0;
         }
 
         .clock-label {
-            font: 300 9pt 'Roboto', sans-serif;
+            font: 500 9pt 'Roboto', sans-serif;
             color: ${CONFIG.palette.text};
-            margin-right: 2px;
+            margin-right: 4px;
             letter-spacing: .5px;
             white-space: nowrap;
         }

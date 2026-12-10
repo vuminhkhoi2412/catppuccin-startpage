@@ -310,6 +310,7 @@ class Statusbar extends Component {
    */
   handleKeyPress(event) {
     if (!event) return;
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
 
     let { target, key } = event;
 

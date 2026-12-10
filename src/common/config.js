@@ -130,10 +130,11 @@ class Config {
    * @returns {void}
    */
   setKeybindings() {
-    document.addEventListener("keydown", ({ key }) => {
+    document.addEventListener("keydown", (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
       if (document.activeElement !== document.body) return;
 
-      if (key in this.keybindings) Actions.activate(this.keybindings[key]);
+      if (event.key in this.keybindings) Actions.activate(this.keybindings[event.key]);
     });
   }
 

@@ -44,7 +44,7 @@ class Search extends Component {
           visibility: visible;
       }
 
-      #search div {
+      #search > div {
           position: relative;
           width: 80%;
       }
@@ -85,14 +85,45 @@ class Search extends Component {
           filter: opacity(.5);
       }
 
+      .search-footer {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 1em;
+          margin: 1em 0 0 0;
+      }
+
       .search-engines {
           list-style: none;
           color: ${CONFIG.palette.overlay1};
           display: flex;
           padding: 0;
-          top: 50px;
-          left: 0;
-          margin: 1em 0 0 0;
+          margin: 0;
+      }
+
+      .address-bar-hint {
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+          color: ${CONFIG.palette.overlay1};
+          font: 400 12px 'Roboto', sans-serif;
+          user-select: none;
+          white-space: nowrap;
+      }
+
+      .address-bar-hint kbd {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          min-width: 18px;
+          height: 18px;
+          padding: 0 5px;
+          font: 700 10px/1 ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+          color: ${CONFIG.palette.lavender};
+          background: ${CONFIG.palette.surface0};
+          border: 1px solid ${CONFIG.palette.surface2};
+          border-bottom: 2px solid ${CONFIG.palette.lavender};
+          border-radius: 4px;
       }
 
       .search-engines li p {
@@ -126,6 +157,9 @@ class Search extends Component {
    * @returns {string} HTML template for the search component
    */
   template() {
+    const isMac = /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent);
+    const modKey = isMac ? '⌘' : 'Ctrl';
+
     return `
         <div id="search">
           <div>
@@ -136,7 +170,12 @@ class Search extends Component {
                 <line x1="6" y1="6" x2="18" y2="18"></line>
               </svg>
             </button>
-            <ul class="search-engines"></ul>
+            <div class="search-footer">
+              <ul class="search-engines"></ul>
+              <span class="address-bar-hint">
+                <kbd>${modKey}</kbd>+<kbd>L</kbd> address bar
+              </span>
+            </div>
           </div>
         </div>
     `;
@@ -169,6 +208,7 @@ class Search extends Component {
    */
   deactivate() {
     this.refs.search.classList.remove('active');
+    this.refs.input.blur();
   }
 
   /**
@@ -265,12 +305,53 @@ class Search extends Component {
   }
 
   /**
+   * Handle browser address bar shortcuts while the search overlay is open
+   * Copies any partial query to the clipboard and closes the overlay cleanly
+   * @param {KeyboardEvent} event - The keyboard event from user input
+   * @returns {void}
+   */
+  handleAddressBarShortcut(event) {
+    const keyLower = event.key ? event.key.toLowerCase() : '';
+    const isAddressBarShortcut =
+      ((event.ctrlKey || event.metaKey) && !event.altKey && (event.code === 'KeyL' || keyLower === 'l')) ||
+      (event.altKey && !event.ctrlKey && !event.metaKey && (event.code === 'KeyD' || keyLower === 'd')) ||
+      event.key === 'F6';
+
+    if (!isAddressBarShortcut) return;
+
+    const query = this.refs.input.value.trim();
+    if (query && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(query).catch(() => {});
+    }
+
+    this.deactivate();
+  }
+
+  /**
    * Set up event listeners for search interactions
    * @returns {void}
    */
   setEvents() {
+    this.refs.search.onkeydown = (e) => this.handleAddressBarShortcut(e);
     this.refs.search.onkeyup = (e) => this.handleSearch(e);
     this.refs.close.onclick = () => this.deactivate();
+
+    this._onWindowBlur = () => {
+      if (this.refs.search.classList.contains('active')) {
+        this.deactivate();
+      }
+    };
+    window.addEventListener('blur', this._onWindowBlur);
+  }
+
+  /**
+   * Clean up window listeners when component is disconnected from DOM
+   * @returns {void}
+   */
+  disconnectedCallback() {
+    if (this._onWindowBlur) {
+      window.removeEventListener('blur', this._onWindowBlur);
+    }
   }
 
   /**
