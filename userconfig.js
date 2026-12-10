@@ -11,34 +11,28 @@ const default_configuration = {
   temperature: {
     location: "Ho Chi Minh City",
     scale: "C",
-    // Optional OpenWeatherMap API key, get a free one at https://openweathermap.org/api
-    // Leave empty to keep the placeholder and skip the network request
+    // Điền API key miễn phí từ https://openweathermap.org/api để hiện nhiệt độ thật (để trống sẽ hiện placeholder 1°C)
     appId: "",
   },
   clock: {
     format: "k:i p",
     icon_color: palette.maroon,
   },
-  additionalClocks: [
-    {
-      label: "UA",
-      timezone: "Asia/Ho_Chi_Minh",
-      format: "h:i",
-      icon_color: palette.peach,
-    },
-  ],
+  additionalClocks: [],
   search: {
     engines: {
-      p: ["https://www.perplexity.ai/search/?q=", "PerplexityAI"],
-      d: ["https://duckduckgo.com/?q=", "DuckDuckGo"],
       g: ["https://google.com/search?q=", "Google"],
+      d: ["https://duckduckgo.com/?q=", "DuckDuckGo"],
+      p: ["https://www.perplexity.ai/search/?q=", "PerplexityAI"],
+      gh: ["https://github.com/search?q=", "GitHub"],
+      yt: ["https://www.youtube.com/results?search_query=", "YouTube"],
     },
     default: "g",
   },
   keybindings: {
     "s": "search-bar",
   },
-  disabled: [],
+  disabled: ["weather"],
   localIcons: true,
   localFonts: true,
   fastlink: "https://gemini.google.com",
@@ -49,30 +43,13 @@ const default_configuration = {
       background_url: "src/img/banners/banner_14.gif",
       categories: [
         {
-          name: "bookmarks",
-          links: [
-            {
-              name: "ao3",
-              url: "https://archiveofourown.org/",
-              icon: "brand-ao3",
-              icon_color: palette.green,
-            },
-            {
-              name: "firefly",
-              url: "https://firefly.khoivu.id.vn",
-              icon: "pig-money",
-              icon_color: palette.peach,
-            },
-          ],
-        },
-        {
           name: "workspace",
           links: [
             {
               name: "gmail",
               url: "https://mail.google.com",
               icon: "brand-gmail",
-              icon_color: palette.green,
+              icon_color: palette.red,
             },
             {
               name: "calendar",
@@ -81,51 +58,74 @@ const default_configuration = {
               icon_color: palette.peach,
             },
             {
-              name: "docs",
-              url: "https://docs.google.com/document",
-              icon: "file-word",
-              icon_color: palette.red,
-            },
-            {
               name: "drive",
               url: "https://drive.google.com/drive/home",
               icon: "brand-google-drive",
               icon_color: palette.blue,
             },
+            {
+              name: "notion",
+              url: "https://www.notion.so",
+              icon: "brand-notion",
+              icon_color: palette.text,
+            },
           ],
         },
         {
-          name: "media",
+          name: "study & work",
           links: [
             {
-              name: "homelab",
-              url: "https://khoivu.id.vn",
-              icon: "server-bolt",
-              icon_color: palette.green,
-            },
-            {
-              name: "selfh.st",
-              url: "https://selfh.st",
-              icon: "brand-firebase",
-              icon_color: palette.peach,
-            },
-            {
-              name: "куток",
-              url: "https://kutok.io",
-              icon: "border-radius",
-              icon_color: palette.red,
-            },
-            {
-              name: "ґрунт",
-              url: "https://grnt.media",
-              icon: "eye-bolt",
+              name: "lms",
+              url: "https://lms.hcmut.edu.vn",
+              icon: "school",
               icon_color: palette.blue,
             },
             {
-              name: "village",
-              url: "https://www.village.com.ua",
-              icon: "home-2",
+              name: "notebooklm",
+              url: "https://notebooklm.google.com",
+              icon: "notebook",
+              icon_color: palette.green,
+            },
+            {
+              name: "global chess",
+              url: "https://globalchess.vercel.app",
+              icon: "chess",
+              icon_color: palette.peach,
+            },
+            {
+              name: "tcinvest",
+              url: "https://tcinvest.tcbs.com.vn",
+              icon: "chart-line",
+              icon_color: palette.red,
+            },
+          ],
+        },
+        {
+          name: "homelab",
+          links: [
+            {
+              name: "homepage",
+              url: "https://khoivu.id.vn",
+              icon: "server-bolt",
               icon_color: palette.mauve,
+            },
+            {
+              name: "firefly",
+              url: "https://firefly.khoivu.id.vn",
+              icon: "pig-money",
+              icon_color: palette.peach,
+            },
+            {
+              name: "beszel",
+              url: "https://beszel.khoivu.id.vn",
+              icon: "activity",
+              icon_color: palette.blue,
+            },
+            {
+              name: "adguard",
+              url: "https://dns.khoivu.id.vn",
+              icon: "shield-check",
+              icon_color: palette.green,
             },
           ],
         },
@@ -136,89 +136,89 @@ const default_configuration = {
       background_url: "src/img/banners/banner_07.gif",
       categories: [
         {
-          name: "development",
+          name: "code & infra",
           links: [
             {
               name: "github",
               url: "https://github.com",
               icon: "brand-github",
-              icon_color: palette.green,
+              icon_color: palette.text,
             },
             {
-              name: "stackoverflow",
-              url: "https://stackoverflow.com",
-              icon: "brand-stackoverflow",
+              name: "cloudflare",
+              url: "https://one.dash.cloudflare.com",
+              icon: "brand-cloudflare",
               icon_color: palette.peach,
             },
             {
-              name: "duckdb",
-              url: "https://app.motherduck.com",
-              icon: "file-type-sql",
-              icon_color: palette.red,
+              name: "vercel",
+              url: "https://vercel.com",
+              icon: "brand-vercel",
+              icon_color: palette.blue,
             },
             {
-              name: "collab",
-              url: "https://colab.research.google.com",
-              icon: "notebook",
+              name: "tailscale",
+              url: "https://login.tailscale.com/admin/machines",
+              icon: "network",
               icon_color: palette.mauve,
             },
           ],
         },
         {
-          name: "challenges",
+          name: "ai & models",
           links: [
             {
-              name: "kaggle",
-              url: "https://www.kaggle.com",
-              icon: "brain",
-              icon_color: palette.green,
-            },
-            {
-              name: "leetcode",
-              url: "https://leetcode.com",
-              icon: "code-plus",
-              icon_color: palette.peach,
-            },
-            {
-              name: "exercism",
-              url: "https://exercism.org",
-              icon: "code-minus",
-              icon_color: palette.red,
-            },
-            {
-              name: "aoc",
-              url: "https://adventofcode.com",
-              icon: "brand-linktree",
+              name: "gemini",
+              url: "https://gemini.google.com",
+              icon: "sparkles",
               icon_color: palette.blue,
+            },
+            {
+              name: "openrouter",
+              url: "https://openrouter.ai",
+              icon: "route",
+              icon_color: palette.mauve,
+            },
+            {
+              name: "huggingface",
+              url: "https://huggingface.co",
+              icon: "mood-smile",
+              icon_color: palette.yellow,
+            },
+            {
+              name: "nvidia nim",
+              url: "https://build.nvidia.com",
+              icon: "cpu",
+              icon_color: palette.green,
             },
           ],
         },
         {
-          name: "resources",
+          name: "docs & feeds",
           links: [
             {
-              name: "dou",
-              url: "https://dou.ua",
-              icon: "brand-prisma",
-              icon_color: palette.green,
+              name: "ros 2 docs",
+              url: "https://docs.ros.org",
+              icon: "robot",
+              icon_color: palette.teal,
             },
             {
               name: "hackernews",
               url: "https://news.ycombinator.com",
-              icon: "brand-redhat",
+              icon: "news",
               icon_color: palette.peach,
             },
             {
-              name: "uber engineering",
-              url: "https://www.uber.com/en-GB/blog/london/engineering",
-              icon: "brand-uber",
+              name: "selfh.st",
+              url: "https://selfh.st",
+              icon: "brand-firebase",
               icon_color: palette.red,
             },
             {
-              name: "netflix tech blog",
-              url: "https://netflixtechblog.com",
-              icon: "brand-netflix",
-              icon_color: palette.blue,
+              name: "r/selfhosted",
+              url: "https://www.reddit.com/r/selfhosted",
+              icon: "brand-reddit",
+              icon_color: palette.mauve,
             },
           ],
         },
@@ -229,65 +229,13 @@ const default_configuration = {
       background_url: "src/img/banners/banner_15.gif",
       categories: [
         {
-          name: "social media",
+          name: "social & reading",
           links: [
             {
-              name: "telegram",
-              url: "https://web.telegram.org",
-              icon: "brand-telegram",
-              icon_color: palette.green,
-            },
-            {
-              name: "facebook",
-              url: "https://www.facebook.com",
-              icon: "brand-facebook",
-              icon_color: palette.peach,
-            },
-            {
-              name: "reddit",
-              url: "https://www.reddit.com/r/unixporn",
-              icon: "brand-reddit",
+              name: "ao3",
+              url: "https://archiveofourown.org/",
+              icon: "brand-ao3",
               icon_color: palette.red,
-            },
-          ],
-        },
-        {
-          name: "gaming",
-          links: [
-            {
-              name: "infiniteBacklog",
-              url: "https://infinitebacklog.net",
-              icon: "device-gamepad",
-              icon_color: palette.green,
-            },
-            {
-              name: "steam",
-              url: "https://store.steampowered.com",
-              icon: "brand-steam",
-              icon_color: palette.peach,
-            },
-            {
-              name: "epicgames",
-              url: "https://store.epicgames.com",
-              icon: "brand-fortnite",
-              icon_color: palette.red,
-            },
-            {
-              name: "nintendo",
-              url: "https://store.nintendo.co.uk",
-              icon: "device-nintendo",
-              icon_color: palette.blue,
-            },
-          ],
-        },
-        {
-          name: "video",
-          links: [
-            {
-              name: "anilist",
-              url: "https://anilist.co/home",
-              icon: "brand-funimation",
-              icon_color: palette.green,
             },
             {
               name: "youtube",
@@ -296,16 +244,68 @@ const default_configuration = {
               icon_color: palette.peach,
             },
             {
-              name: "patreon",
-              url: "https://www.patreon.com",
-              icon: "brand-patreon",
-              icon_color: palette.red,
+              name: "reddit",
+              url: "https://www.reddit.com/r/unixporn",
+              icon: "brand-reddit",
+              icon_color: palette.mauve,
             },
             {
-              name: "kyivstar",
-              url: "https://tv.kyivstar.ua",
-              icon: "star-filled",
+              name: "facebook",
+              url: "https://www.facebook.com",
+              icon: "brand-facebook",
               icon_color: palette.blue,
+            },
+          ],
+        },
+        {
+          name: "chess & games",
+          links: [
+            {
+              name: "chess.com",
+              url: "https://www.chess.com",
+              icon: "chess-knight",
+              icon_color: palette.green,
+            },
+            {
+              name: "lichess",
+              url: "https://lichess.org",
+              icon: "chess-rook",
+              icon_color: palette.text,
+            },
+            {
+              name: "hoyolab",
+              url: "https://www.hoyolab.com",
+              icon: "device-gamepad",
+              icon_color: palette.blue,
+            },
+            {
+              name: "stremio",
+              url: "https://web.stremio.com",
+              icon: "player-play",
+              icon_color: palette.mauve,
+            },
+          ],
+        },
+        {
+          name: "extras",
+          links: [
+            {
+              name: "monkeytype",
+              url: "https://monkeytype.com",
+              icon: "keyboard",
+              icon_color: palette.yellow,
+            },
+            {
+              name: "anilist",
+              url: "https://anilist.co/home",
+              icon: "brand-funimation",
+              icon_color: palette.blue,
+            },
+            {
+              name: "telegram",
+              url: "https://web.telegram.org",
+              icon: "brand-telegram",
+              icon_color: palette.teal,
             },
           ],
         },
