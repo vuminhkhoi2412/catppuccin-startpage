@@ -18,7 +18,7 @@ class Clock extends Component {
    * @returns {Array<string>} Array of resource imports
    */
   imports() {
-    return [this.getResource('icons', 'material'), this.getResource('fonts', 'roboto')];
+    return [];
   }
 
   /**
@@ -61,9 +61,11 @@ class Clock extends Component {
         }
 
         .clock-icon {
-            font-size: 10pt;
+            width: 14px;
+            height: 14px;
             margin-right: 5px;
             transform: translateY(-0.5px);
+            flex-shrink: 0;
         }
 
         .clock-item {
@@ -82,7 +84,10 @@ class Clock extends Component {
     return `
         <div class="clock-container">
             <div class="clock-wrapper">
-                <span class="material-icons clock-icon">schedule</span>
+                <svg class="clock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <polyline points="12 7 12 12 15 15"></polyline>
+                </svg>
                 <div id="main-clock" class="clock-item">
                     <p class="clock-time"></p>
                 </div>
@@ -104,7 +109,13 @@ class Clock extends Component {
     return CONFIG.additionalClocks.map((clock, index) => {
       return `
         <div class="clock-wrapper">
-            <span class="material-icons clock-icon additional-icon-${index}">public</span>
+            <svg class="clock-icon additional-icon-${index}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle>
+                <line x1="3.6" y1="9" x2="20.4" y2="9"></line>
+                <line x1="3.6" y1="15" x2="20.4" y2="15"></line>
+                <path d="M11.5 3a17 17 0 0 0 0 18"></path>
+                <path d="M12.5 3a17 17 0 0 1 0 18"></path>
+            </svg>
             <div id="additional-clock-${index}" class="clock-item">
                 <span class="clock-label">${clock.label || clock.timezone}</span>
                 <p class="clock-time"></p>
@@ -137,61 +148,94 @@ class Clock extends Component {
   }
 
   /**
+   * Cache DOM references for clock time elements to avoid repeated queries
+   */
+  cacheElements() {
+    this.mainClockEl = this.shadow.querySelector('#main-clock .clock-time');
+    this.additionalClockEls = (CONFIG.additionalClocks || []).map((_, index) =>
+      this.shadow.querySelector(`#additional-clock-${index} .clock-time`),
+    );
+  }
+
+  /**
+   * Determine whether any configured clock format displays seconds
+   * @returns {boolean}
+   */
+  needsSecondPrecision() {
+    const formats = [CONFIG.clock.format];
+    if (CONFIG.additionalClocks && CONFIG.additionalClocks.length) {
+      CONFIG.additionalClocks.forEach((c) => formats.push(c.format || CONFIG.clock.format));
+    }
+    return formats.some((fmt) => /[sSfcXz]/.test(fmt || ''));
+  }
+
+  /**
    * Update the displayed time using the configured format
    * @returns {void}
    */
   setTime() {
-    if (this.shadow) {
-      const mainClockElement = this.shadow.querySelector('#main-clock .clock-time');
-      const date = new Date();
-      if (mainClockElement) {
-        mainClockElement.textContent = date.strftime(CONFIG.clock.format, CONFIG.clock.locale);
-      }
+    if (!this.shadow) return;
 
-      if (CONFIG.additionalClocks && CONFIG.additionalClocks.length) {
-        CONFIG.additionalClocks.forEach((clock, index) => {
-          const clockElement = this.shadow.querySelector(`#additional-clock-${index} .clock-time`);
-          if (clockElement) {
-            let timezoneDate;
+    const date = new Date();
+    if (this.mainClockEl) {
+      this.mainClockEl.textContent = date.strftime(CONFIG.clock.format, CONFIG.clock.locale);
+    }
 
-            // Use IANA timezone name when provided; otherwise fall back to local time
-            if (clock.timezone) {
-              timezoneDate = Date.createWithTimezone(clock.timezone);
-            } else {
-              timezoneDate = new Date();
-            }
-
-            clockElement.textContent = timezoneDate.strftime(clock.format || CONFIG.clock.format, clock.locale || CONFIG.clock.locale);
-          }
-        });
-      }
+    if (CONFIG.additionalClocks && CONFIG.additionalClocks.length) {
+      CONFIG.additionalClocks.forEach((clock, index) => {
+        const clockElement = this.additionalClockEls[index];
+        if (clockElement) {
+          const timezoneDate = clock.timezone ? Date.createWithTimezone(clock.timezone) : date;
+          clockElement.textContent = timezoneDate.strftime(
+            clock.format || CONFIG.clock.format,
+            clock.locale || CONFIG.clock.locale,
+          );
+        }
+      });
     }
   }
 
   /**
-   * Initialise the clock and update every second
-   * @returns {void}
-   */
-  /**
-   * Schedule the next tick aligned to the start of the next full second
-   * to avoid drift from setInterval slop.
+   * Schedule the next tick aligned to the next full second or minute,
+   * avoiding drift and unnecessary wakeups when seconds are not displayed.
    * @returns {void}
    */
   scheduleNextTick() {
-    const delay = 1000 - (Date.now() % 1000);
-    setTimeout(() => {
+    clearTimeout(this.tickTimer);
+    if (document.hidden) return;
+
+    const interval = this.tickIntervalMs;
+    const delay = interval - (Date.now() % interval);
+    this.tickTimer = setTimeout(() => {
       this.setTime();
       this.scheduleNextTick();
     }, delay);
   }
 
   connectedCallback() {
-    this.render().then(() => {
-      setTimeout(() => {
+    this.tickIntervalMs = this.needsSecondPrecision() ? 1000 : 60000;
+    this.onVisibilityChange = () => {
+      if (document.hidden) {
+        clearTimeout(this.tickTimer);
+      } else {
         this.setTime();
-        this.setIconColor();
         this.scheduleNextTick();
-      }, 100);
+      }
+    };
+    document.addEventListener('visibilitychange', this.onVisibilityChange);
+
+    this.render().then(() => {
+      this.cacheElements();
+      this.setTime();
+      this.setIconColor();
+      this.scheduleNextTick();
     });
+  }
+
+  disconnectedCallback() {
+    clearTimeout(this.tickTimer);
+    if (this.onVisibilityChange) {
+      document.removeEventListener('visibilitychange', this.onVisibilityChange);
+    }
   }
 }

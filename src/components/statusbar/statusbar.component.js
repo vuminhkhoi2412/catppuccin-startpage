@@ -35,7 +35,7 @@ class Statusbar extends Component {
    * @returns {string[]} Array of CSS file paths
    */
   imports() {
-    return [this.getResource('fonts', 'roboto'), this.getResource('icons', 'material'), this.getResource('libs', 'awoo')];
+    return [this.getResource('libs', 'awoo')];
   }
 
   /**
@@ -99,7 +99,8 @@ class Statusbar extends Component {
           height: 3px;
           background: var(--flavour);
           bottom: 0;
-          transition: all .3s;
+          transition: transform .3s, background-color .3s;
+          will-change: transform;
       }
 
       #tabs ul li[active]:not(:last-child) {
@@ -108,10 +109,10 @@ class Statusbar extends Component {
           padding: 6px 0;
       }
 
-      #tabs ul li[active]:nth-child(2) ~ li:last-child { margin: 0 0 0 35px; }
-      #tabs ul li[active]:nth-child(3) ~ li:last-child { margin: 0 0 0 70px; }
-      #tabs ul li[active]:nth-child(4) ~ li:last-child { margin: 0 0 0 105px; }
-      #tabs ul li[active]:nth-child(5) ~ li:last-child { margin: 0 0 0 140px; }
+      #tabs ul li[active]:nth-child(2) ~ li:last-child { transform: translateX(35px); }
+      #tabs ul li[active]:nth-child(3) ~ li:last-child { transform: translateX(70px); }
+      #tabs ul li[active]:nth-child(4) ~ li:last-child { transform: translateX(105px); }
+      #tabs ul li[active]:nth-child(5) ~ li:last-child { transform: translateX(140px); }
 
       #tabs ul li[active]:nth-child(1) ~ li:last-child {
           --flavour: ${CONFIG.palette.green};
@@ -255,11 +256,17 @@ class Statusbar extends Component {
   }
 
   /**
-   * Opens the last visited tab from localStorage
+   * Opens the last visited tab from localStorage, or activates the first tab
    */
   openLastVisitedTab() {
-    if (!CONFIG.openLastVisitedTab) return;
-    this.activateByKey(localStorage.lastVisitedTab);
+    if (!CONFIG.openLastVisitedTab) {
+      this.activateByKey(0);
+      return;
+    }
+    const saved = Number(localStorage.lastVisitedTab);
+    const index =
+      Number.isInteger(saved) && saved >= 0 && saved < this.externalRefs.categories.length ? saved : 0;
+    this.activateByKey(index);
   }
 
   /**
@@ -288,7 +295,9 @@ class Statusbar extends Component {
       }
     });
 
-    if (wheelDelta > 0) {
+    const delta = event.wheelDelta ?? -event.deltaY;
+
+    if (delta > 0) {
       this.activateByKey((activeTab + 1) % (this.refs.tabs.length - 1));
     } else {
       this.activateByKey(activeTab - 1 < 0 ? this.refs.tabs.length - 2 : activeTab - 1);
@@ -317,7 +326,7 @@ class Statusbar extends Component {
    * @param {number} key - The tab index to activate
    */
   activateByKey(key) {
-    if (key < 0) return;
+    if (!Number.isInteger(key) || key < 0 || key >= this.externalRefs.categories.length) return;
     this.currentTabIndex = key;
 
     this.activate(this.refs.tabs, this.refs.tabs[key]);
@@ -343,6 +352,9 @@ class Statusbar extends Component {
   activate(target, item) {
     target.forEach((i) => i.removeAttribute("active"));
     item.setAttribute("active", "");
+    if (item.dataset && item.dataset.bg && !item.style.backgroundImage) {
+      item.style.backgroundImage = `url("${item.dataset.bg}")`;
+    }
   }
 
   /**

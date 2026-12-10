@@ -42,7 +42,7 @@ class Links extends Component {
               .map(
                 (link) => `
                   <div class="link-info">
-                    <a href="${link.url}" target="_blank">
+                    <a href="${link.url}" target="_blank" rel="noopener noreferrer">
                       ${Links.getIcon(link)}
                       ${link.name ? `<p class="link-name">${link.name}</p>` : ""}
                     </a>
@@ -69,16 +69,7 @@ class Category extends Component {
   }
 
   /**
-   * Generates background style attribute for category
-   * @param {string} url - Background image URL
-   * @returns {string} CSS style attribute string
-   */
-  static getBackgroundStyle(url) {
-    return `style="background-image: url(${url}); background-repeat: no-repeat; background-size: contain;"`;
-  }
-
-  /**
-   * Generates HTML for all tab categories
+   * Generates HTML for all tab categories (banner backgrounds are lazy-loaded on activation)
    * @param {Array} tabs - Array of tab objects
    * @returns {string} HTML string containing all categories
    */
@@ -86,7 +77,7 @@ class Category extends Component {
     return `
       ${tabs
         .map(({ name, background_url }, index) => {
-          return `<ul class="${name}" ${Category.getBackgroundStyle(background_url)} ${index == 0 ? "active" : ""}>
+          return `<ul class="${name}" data-bg="${background_url}" ${index == 0 ? "active" : ""}>
             <div class="banner"></div>
             <div class="links">${Links.getAll(name, tabs)}</div>
           </ul>`;
@@ -116,10 +107,7 @@ class Tabs extends Component {
    */
   imports() {
     return [
-      this.getResource('icons', 'material'),
       this.getResource('icons', 'tabler'),
-      this.getResource('fonts', 'roboto'),
-      this.getResource('fonts', 'raleway'),
       this.getResource('libs', 'awoo'),
     ];
   }
@@ -174,9 +162,13 @@ class Tabs extends Component {
           --flavour: var(--accent);
           width: 100%;
           height: 100%;
-          right: 100%;
+          right: 0;
+          transform: translateX(-100%);
           background: ${CONFIG.palette.base};
-          transition: all .6s;
+          background-repeat: no-repeat;
+          background-size: contain;
+          transition: transform .6s;
+          will-change: transform;
           /* animation: scroll 25s ease-in-out infinite; */
       }
 
@@ -210,7 +202,7 @@ class Tabs extends Component {
       }
 
       .categories ul[active] {
-          right: 0;
+          transform: translateX(0);
           z-index: 1;
       }
 
@@ -231,7 +223,7 @@ class Tabs extends Component {
           color: ${CONFIG.palette.text};
           text-decoration: none;
           font: 700 18px 'Roboto', sans-serif;
-          transition: all .2s;
+          transition: transform .2s, box-shadow .2s, color .2s;
           display: inline-flex;
           align-items: center;
           padding: .4em .7em;

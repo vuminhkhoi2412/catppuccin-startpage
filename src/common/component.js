@@ -97,12 +97,72 @@ class Component extends HTMLElement {
     return this.imports();
   }
 
+  // Cache of fetched Constructable Stylesheets shared across shadow roots
+  static sheetCache = new Map();
+
+  static canAdoptSheets =
+    typeof CSSStyleSheet !== "undefined" &&
+    "replace" in CSSStyleSheet.prototype &&
+    "adoptedStyleSheets" in Document.prototype &&
+    typeof location !== "undefined" &&
+    location.protocol !== "file:";
+
   /**
-   * Return inline style tag
-   * @returns {string}
+   * Fetch and parse a local stylesheet once for reuse via adoptedStyleSheets
+   * @param {string} href - Relative or absolute stylesheet URL
+   * @returns {Promise<CSSStyleSheet|null>}
+   */
+  static getSharedSheet(href) {
+    if (!Component.sheetCache.has(href)) {
+      const promise = fetch(href)
+        .then((res) => {
+          if (!res.ok) throw new Error(`Failed to load ${href}: ${res.status}`);
+          return res.text();
+        })
+        .then((cssText) => {
+          const baseURL = new URL(href, document.baseURI).href;
+          const sheet = new CSSStyleSheet({ baseURL });
+          return sheet.replace(cssText);
+        })
+        .catch(() => null);
+      Component.sheetCache.set(href, promise);
+    }
+    return Component.sheetCache.get(href);
+  }
+
+  /**
+   * Return inline style tag and adopt shared local stylesheets where supported
+   * @returns {Promise<string>}
    */
   async loadStyles() {
-    let html = this.getResources.join("\n");
+    const remainingLinks = [];
+    const adoptedPromises = [];
+
+    for (const tag of this.getResources) {
+      if (!tag) continue;
+      const match = Component.canAdoptSheets && tag.match(/href=["']([^"']+)["']/i);
+      const href = match ? match[1] : null;
+
+      if (href && !/^https?:\/\//i.test(href)) {
+        adoptedPromises.push(
+          Component.getSharedSheet(href).then((sheet) => ({ sheet, tag })),
+        );
+      } else {
+        remainingLinks.push(tag);
+      }
+    }
+
+    if (adoptedPromises.length) {
+      const results = await Promise.all(adoptedPromises);
+      const sheets = [];
+      for (const { sheet, tag } of results) {
+        if (sheet) sheets.push(sheet);
+        else remainingLinks.push(tag);
+      }
+      if (sheets.length) this.shadow.adoptedStyleSheets = sheets;
+    }
+
+    let html = remainingLinks.join("\n");
 
     if (this.style()) html += `<style>${this.style()}</style>`;
 

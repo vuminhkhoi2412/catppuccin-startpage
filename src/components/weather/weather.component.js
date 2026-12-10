@@ -7,26 +7,26 @@ class Weather extends Component {
     scale: ".weather-temperature-scale",
   };
 
-  // Weather condition mappings to Material Design icons and colours
+  // Weather condition mappings to inline SVG icons and colours
   forecasts = [
     {
       conditions: ["clouds", "mist", "haze", "smoke"],
-      icon: "cloud_queue",
+      icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.657 18c-2.572 0 -4.657 -2.007 -4.657 -4.483c0 -2.475 2.085 -4.482 4.657 -4.482c.393 -1.762 1.794 -3.2 3.675 -3.773c1.88 -.572 3.956 -.193 5.444 1c1.488 1.19 2.162 3.007 1.77 4.769h.99c1.913 0 3.464 1.56 3.464 3.486c0 1.927 -1.551 3.487 -3.465 3.487h-11.878"></path></svg>`,
       color: "cloudy",
     },
     {
       conditions: ["drizzle", "snow", "rain"],
-      icon: "opacity",
+      icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4.6 4.4 0 0 1 0 -9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7"></path><path d="M11 13v2m0 3v2m4 -5v2m0 3v2"></path></svg>`,
       color: "cloudy",
     },
     {
       conditions: ["clear"],
-      icon: "wb_sunny",
+      icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"></path></svg>`,
       color: "sunny",
     },
     {
       conditions: ["thunderstorm"],
-      icon: "bolt",
+      icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="13 3 13 10 19 10 11 21 11 14 5 14 13 3"></polyline></svg>`,
       color: "cloudy",
     },
   ];
@@ -64,7 +64,7 @@ class Weather extends Component {
    * @returns {Array} Array of resource imports
    */
   imports() {
-    return [this.getResource('icons', 'material'), this.getResource('fonts', 'roboto')];
+    return [];
   }
 
   /**
@@ -109,8 +109,16 @@ class Weather extends Component {
       }
 
       .weather-condition-icon {
-          font-size: 14pt;
-          line-height: 0;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 16px;
+          height: 16px;
+      }
+
+      .weather-condition-icon svg {
+          width: 100%;
+          height: 100%;
       }
 
       .weather-condition-icon.sunny {
@@ -130,9 +138,9 @@ class Weather extends Component {
   async template() {
     return `
         <p class="+ weather-temperature">
-            <span class="weather-icon" class="+"><i class="material-icons weather-condition-icon sunny">wb_sunny</i></span>
+            <span class="weather-icon"><span class="weather-condition-icon sunny">${this.forecasts[2].icon}</span></span>
             <span class="weather-temperature-location">${this.location}</span>
-            <span class="weather-temperature-value">1</span>
+            <span class="weather-temperature-value">--</span>
             º<span class="weather-temperature-scale">${this.temperatureScale}</span>
         </p>`;
   }
@@ -193,13 +201,14 @@ class Weather extends Component {
    * Update temperature and condition display elements
    */
   setTemperature() {
+    if (!this.weather) return;
     const { temperature, condition } = this.weather;
     const { icon, color } = this.getForecast(condition);
 
     this.refs.temperature = this.convertScale(temperature);
     this.refs.condition = icon;
     this.refs.scale = this.temperatureScale;
-    this.refs.condition.classList.add(color);
+    this.refs.condition.className = `weather-condition-icon ${color}`;
   }
 
   /**

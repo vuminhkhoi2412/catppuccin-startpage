@@ -32,13 +32,15 @@ class Search extends Component {
           background: ${CONFIG.palette.mantle}cc;
           z-index: 99;
           visibility: hidden;
-          top: -100%;
+          top: 0;
+          transform: translateY(-100%);
           backdrop-filter: blur(5px);
-          transition: all .2s ease-in-out;
+          transition: transform .2s ease-in-out, visibility .2s;
+          will-change: transform;
       }
 
       #search.active {
-          top: 0;
+          transform: translateY(0);
           visibility: visible;
       }
 
@@ -116,10 +118,7 @@ class Search extends Component {
    * @returns {Array<string>} Array of resource imports
    */
   imports() {
-    return [
-      this.getResource('fonts', 'roboto'),
-      this.getResource('icons', 'material'),
-    ];
+    return [];
   }
 
   /**
@@ -131,7 +130,12 @@ class Search extends Component {
         <div id="search">
           <div>
             <input type="text" spellcheck="false" placeholder="search">
-            <button class="close"><i class="material-icons">&#xE5CD;</i></button>
+            <button class="close" aria-label="Close search">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
             <ul class="search-engines"></ul>
           </div>
         </div>
@@ -248,12 +252,15 @@ class Search extends Component {
       }
 
       // Check for engine prefix (e.g., !g for Google)
-      if (prefix.indexOf('!') === 0) {
-        engine = this.engines[prefix.substr(1)][0];
-        args = args.slice(1);
+      if (prefix.startsWith('!')) {
+        const engineKey = prefix.slice(1);
+        if (Object.prototype.hasOwnProperty.call(this.engines, engineKey)) {
+          engine = this.engines[engineKey][0];
+          args = args.slice(1);
+        }
       }
 
-      window.location = engine + encodeURI(args.join(' '));
+      window.location = engine + encodeURIComponent(args.join(' '));
     }
   }
 

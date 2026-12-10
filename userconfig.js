@@ -33,7 +33,7 @@ const default_configuration = {
   keybindings: {
     "s": "search-bar",
   },
-  disabled: ["weather"],
+  disabled: [],
   localIcons: true,
   localFonts: true,
   fastlink: "https://gemini.google.com",
@@ -41,7 +41,7 @@ const default_configuration = {
   tabs: [
     {
       name: "myself",
-      background_url: "src/img/banners/banner_14.gif",
+      background_url: "src/img/banners/banner_14.webp",
       categories: [
         {
           name: "workspace",
@@ -134,7 +134,7 @@ const default_configuration = {
     },
     {
       name: "dev",
-      background_url: "src/img/banners/banner_07.gif",
+      background_url: "src/img/banners/banner_07.webp",
       categories: [
         {
           name: "code & infra",
@@ -227,7 +227,7 @@ const default_configuration = {
     },
     {
       name: "chi ll",
-      background_url: "src/img/banners/banner_15.gif",
+      background_url: "src/img/banners/banner_15.webp",
       categories: [
         {
           name: "social & reading",
